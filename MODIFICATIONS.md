@@ -212,6 +212,46 @@ of modified versions from 30 November 2026.
   moves, removals, replacements, properties, trackers and cleanup), Completion, History/local files, cloud check and
   Settings. The v2 build reports display version 2.0.0 in its window, page and startup log while keeping the engine's
   upstream protocol version.
+- **ViceSave 2.1 preview Phase 0 stability (`v2/`, fork-only):** the v2 page now reports UI version
+  `2.1.0-preview.1` (engine display version stays 2.0.0) and adds a React error boundary with a scrubbed crash report
+  posted to the existing local `/api/client-log` route, dependency-free runtime response guards (`v2/src/lib/guards.ts`)
+  that turn malformed engine responses into friendly `bad_response` errors, adaptive state polling
+  (`v2/src/lib/polling.ts`) with failure backoff, hidden-window pause and focus/reconnect refresh, a single-action
+  mutex, and a Settings → Diagnostics panel using the existing `/api/vicesave-log`, `/api/vicesave-log/clear`,
+  `/api/garlic/stats` and `/api/key-check` routes. No engine routes were added or changed for Phase 0; diagnostics
+  remain local in `%LOCALAPPDATA%\ViceSave2\vicesave.log`.
+- **ViceSave 2.1 preview Phase 1 speed and UX (`v2/`, fork-only):** lazy-loaded workflow views, heavy Edit tabs,
+  Settings, command palette and Session status chunk; IndexedDB-backed persistent resource cache
+  (`vicesave2-cache-v1`, holding only `GET /api/items/catalog`, `/api/items` and `/api/garage` responses) with
+  stale-while-revalidate and in-flight dedupe; virtualized All Stats / Wardrobe picker / weapon-part lists with a
+  prebuilt stat search index; command palette 2.0 searching saves, catalogue items/weapons, stats and vehicles,
+  running recipes and remembering recent picks; expandable job center dock with task log and completion/failure
+  summary strip; in-app Back/Forward navigation with scroll restoration; focus-trapping dialogs, skip link and
+  heading/name accessibility fixes; drag-and-drop of a decrypted save file (up to 32 MB) onto the window via the
+  existing `POST /api/local-open` route. No new engine routes were added; cache data stays in the local WebView
+  profile. UI version label is `2.1.0-preview.2`.
+- **ViceSave 2.1 preview Phase 2 sound, updates and native shell (`v2/`, `engine/`, fork-only):** opt-in, dependency-free
+  Web Audio sound effects with persisted toggle/volume (off by default, silent while hidden, no audio assets);
+  own-app updater `engine/vicesave_update.py` + loopback-only routes `/api/vicesave-update` (state),
+  `/api/vicesave-update/check`, `/api/vicesave-update/settings`, `/api/vicesave-update/download`,
+  `/api/vicesave-update/install` that check `CoronaMods/ViceSave` GitHub releases on stable/beta channels, verify the
+  Windows zip against `SHA256SUMS.txt`, stage it under `%LOCALAPPDATA%\ViceSave2\updates` and (packaged Windows build)
+  launch a generated PowerShell swap helper before restarting; updater state stays in
+  `%LOCALAPPDATA%\ViceSave2\update-state.json`. `engine/vicesave_shell.py` now restores/persists window size and
+  position (`window-bounds.json`), confirms closing while an engine job is running, and allow-lists only
+  `https://github.com/CoronaMods/ViceSave/...` release pages in addition to PayPal and its own Discord hosts. PyInstaller
+  scripts bundle `vicesave_update`; UI version label is `2.1.0-preview.3`.
+- **ViceSave 2.1 preview Phase 3 feature completion (`v2/`, fork-only):** new Edit "Progress" tab using the existing
+  read-only `/api/missions` and `/api/progress-export` routes (story mission list with search/chapter/status filters,
+  up-next and progress metrics, mission notes, JSON/CSV download and copy export); read-only Compare saves dialog
+  (money, ammo, featured stats and weapons carried); Copy edits to other saves with `/api/copy-edits` preview and a
+  single `/api/patch-many` apply job (shared payload builder with Save edits, per-save skipped reasons, drafts cleared
+  for copied saves); History search, favourites, local tags (`vicesave2-history-prefs`), tag/favourites filters,
+  batch download delete and duplicate-name detection for local save files. No engine routes were added in Phase 3.
+  **ViceSave 2.1.0 final release:** the four phases ship together under UI version label `2.1.0` (preview builds were
+  labelled `2.1.0-preview.1` through `2.1.0-preview.4`); the engine display version remains 2.0.0. Live PS5 round-trip
+  validation remains pending (see `v2/LIVE-TEST-CHECKLIST.md`); the new update/UI features are additive frontend work
+  and do not change the engine's save-writing or transfer code.
 - **Test adjustments:** the sign-in/revoke tests that assert the device name, the progress-export app name, and
   `tests/test_garlicstats_159.py` remains at its original count (`Stats.get(force=...)` keeps the exact
   `GARLIC_STATS.get()` occurrences unchanged).
