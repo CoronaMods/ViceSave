@@ -1,0 +1,232 @@
+# ViceSave — modifications from Save Garage
+
+**ViceSave — GTA 6 Save Editor** is a modified, unofficial version of **Save Garage** by NotHGM.
+Made by **CoronaSend**. It is not made, checked, sponsored or endorsed by NotHGM, and it is not an
+official Save Garage release.
+
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+
+Save Garage is free software under the GNU GPL v3, with the additional terms in the upstream `NOTICE` file. Those
+terms are kept unchanged in this repository. This file records what ViceSave changes, as the updated `NOTICE` asked
+of modified versions from 30 November 2026.
+
+## What is different in ViceSave
+
+- **Identity and look:** renamed to *ViceSave - GTA 6 Save Editor*, made by *CoronaSend*; new wordmark, icon and
+  page title; a **Ocean Drive / Miami Tide** **CoronaDeck-style shell** (`ui/deck.css`, `ui/deck.js`) with a full-height
+  left rail for the workflow steps and deck tools, a compact header band, a live *Session Deck* detail panel and footer
+  key hints. The palette deliberately moves away from Save Garage's blue-hour indigo + magenta→coral→tangerine sunset:
+  deep teal-lagoon canvas with layered aqua/pink glows and a diagonal tide pattern, ocean-glass cards, an aqua → mint →
+  lagoon-blue action light, flamingo-pink highlights and sunset gold for projected/projected-style values; dark and light
+  themes, colour-vision modes and text sizes all keep working through the token overrides. New Ocean Drive wordmark/favicon
+  and `assets/vicesave-icon.ico/.png`. The page's rendered sentences show "ViceSave"; legal and credit surfaces keep the
+  original wording and attribution.
+- **Native desktop window:** `engine/vicesave_shell.py` opens the local engine in a pywebview WebView2 desktop window
+  (title *ViceSave - GTA 6 Save Editor*, persistent WebView2 profile in `<DATA>/webview`); packaged builds and the source
+  launcher use it instead of a browser, closing the window shuts the engine down, and `VICESAVE_BROWSER=1` remains a debug
+  fallback. `requirements.txt` adds `pywebview` for Windows and `scripts/build_windows.bat` bundles webview/pythonnet/clr
+  plus the window icon. `tests/test_vicesave_shell.py` covers the window launch and packaged wiring.
+- **Required update to ViceSave 2.0:** ViceSave 1.x is retired and its page is replaced by a blocking Ocean Drive
+  **Update to ViceSave 2.0** gate (`ui/v2-required.js`, `ui/v2-required.css`, loaded before the old page scripts):
+  the old page cannot be used, and **Update to ViceSave 2.0** calls `POST /api/v2/update` (`engine/v2update.py`) to
+  find the installed `ViceSave2.exe` next to ViceSave 1.x, or safely unpack a `ViceSave2-*.zip` release beside it, then
+  starts ViceSave 2.0 and closes the old window. An optional `v2UpdateUrl`/`v2UpdateSha256` in `config.json` lets the
+  button download the release from the fork's own GitHub release feed. Saves, backups, pairing and the old data folder
+  are untouched; ViceSave 2.0 keeps its own data folder and reuses the old pairing. CoronaSend's own **ViceSave
+  Discord** link (`https://discord.gg/amkhBfTnr6`) is shown on the update gate and in the Credits support card, opened
+  through the native shell's allow-list (`engine/vicesave_shell.py`: `DISCORD_HOSTS`); the upstream Discord removal
+  stays in place for Save Garage's own links.
+- **Own-brand community link:** CoronaSend's **ViceSave Discord** (`https://discord.gg/amkhBfTnr6`) is linked in v2
+  Settings/footer and in the v1 support card/update gate; the native shell allow-lists `discord.gg`/`discord.com` hosts
+  in `engine/vicesave_shell.py` beside PayPal. Upstream Save Garage Discord links are still removed by the v1 scrubber.
+- **Optional own-brand support card:** the Credits view opens with a **Support ViceSave** card (optional PayPal tip link
+  to `https://paypal.me/CoronaSend` and a locally generated QR `ui/art/paypal-qr.png`), a footer **Support** link and a
+  Deck rail heart tool. It is clearly CoronaSend's own request (`Tips go to CoronaSend, ViceSave's developer`), unlocks
+  nothing, and never uses the original project's names or support links. In the native window, the PayPal button asks
+  the shell JS API to open only allow-listed `https://` PayPal hosts in the system browser; a normal browser uses the
+  link directly.
+- **Inner-view Ocean Drive reskin:** `ui/styles.css` no longer carries the old Save Garage indigo/coral/magenta literals
+  (selection borders, glows, scrims, mission skies and cards are remapped to teal/aqua/pink); the Teleport map
+  (`ui/map3d/map3d.css`) uses Ocean Drive variables (deep-teal panels, aqua active controls, new marker colours); the
+  shell overrides the old sunset glow/scrim tokens (`--sg-glow-sunset`, `--sg-glow-filter-sunset`, `--sg-glow-horizon`,
+  `--sg-scrim-start/end`). Section headers use a proper title/description grid instead of sitting inline, the Wardrobe
+  landing and Garage sub-tabs use responsive auto-fit cards so labels never break mid-word, and mission chapter art,
+  selected stops/cards and the Teleport frame use the aqua glow. `ui/mm-studio*.css` and `ui/wardrobe/builder.css` old
+  palette literals were remapped too. Runtime `scrubClaims` (`ui/deck.js`) removes the upstream testing claims and
+  "turn on Experimental options" directions from every rendered description, note, tooltip and title too (not only
+  strings that mention the old brand). Credits descriptions are ViceSave-branded too; the only upstream wording left
+  in the UI is a minimal **Licence and attribution** block in Credits (`[data-vs-keep]`, with the required modified/
+  unofficial notice and exact "Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)" line) and the
+  footer's required legal line. `NOTICE`, `LICENSE`, `README.md`, `MODIFICATIONS.md` and `CREDITS.md` keep the full
+  upstream notices as the licence requires. Tests: `test_garlichub.py` checks the scrub rule, palette cleanup and
+  responsive layouts; a Playwright/Edge 1440px sweep of every Edit tab found no old claims or old palette colours left
+  visible, and a Credits scan leaves only the minimal legal attribution block.
+- **Final UI cleanup:** remaining Discord copy and links are gone from the rendered UI and from the Help/Quick find
+  source (`ui/app.js`): the Saved outfits Discord showcase link, Help's Join Discord button, the upstream Support
+  help group and the "What does Experimental mean?" question were removed, shared-save steps and error text no longer
+  name Discord, and Quick find no longer indexes Discord/Experimental/testing words or promotes the dead Experimental
+  starter. `scrubClaims` now cuts sentences only at real sentence ends (`(?<=[.!?])(?=\s|$)`), so periods inside gun
+  names such as `H&L.38` no longer let a "Tested on…" clause survive, and it runs over every text node including
+  closed `<details>` folds via the loose `CLAIM_ANY` pre-check and periodic sweep. A Playwright/Edge pass over every
+  Edit tab, Help, Credits and Quick find now reports zero old-brand, Discord or testing/Experimental text outside the
+  required Credits legal block. Further polish: elements left empty by claim scrubbing (blank bullets or note
+  paragraphs in NPC swap, Body sliders, Ammo, Garage, Barber and the Car Editor Studio) are removed by
+  `dropEmptyBlock` in `ui/deck.js` while live status placeholders stay; the narrow-desktop rail (<=1180px) fits its
+  tool buttons and footer inside 186px; Quick find's "Make Bulletproof" entry targets its real label and the dialog
+  copy is ViceSave-branded at source; and the 3D Wardrobe toggle reads as a ViceSave preview instead of the old
+  "isn't finished yet" note. Quick find also closes reliably on Escape (the search field's native Escape handling could
+  leave the dialog open), and the local-save edit → Save edits flow was exercised end to end on an isolated copy.
+  The Edit step's recovered-draft banner (`.sv3-keep`, inserted before `<main>` by `app.js`) now spans the deck grid
+  (`html.vs-deck .vd-cols > .sv3-keep { grid-column: 1 / -1; }`), so recovering unsaved changes after a restart no
+  longer pushes main and the Session Deck into swapped columns; the banner is restyled to Ocean Drive glass.
+- **Plain-language status system and Send back throttle UX:** a shared status model (`ui/vice-status.js`, loaded before
+  `deck.js` and `app.js`, exposed as `window.ViceStatus`) turns engine state into one answer for every step: **what is
+  happening now, why, do this now, what is safe**, plus a step-by-step flow and optional live timer. It covers Send back
+  (queued/key gate/PS5 connected/transferring/done/failures), Download (connecting, power button, copying, decrypting,
+  errors), Pairing, Sign in (waiting/cooling), Save edits / Undo edits / recover / re-pack and the background decrypt
+  retry states. `ui/app.js` renders it as one Ocean Drive status panel at the top of the active step (`viceStatusPanel` /
+  `viceProcessPanel`, `.vs-status` in `ui/deck.css`) with states for ready, working, waiting, throttled, failed and done;
+  the Send back variant keeps **Priority detected** / **Free queue · no Priority** / **Priority not checked yet** in the
+  badge and says **Free queue busy** (or the exact reason: rate limit, pause, closed queue, no workers, unreachable, own
+  helper) when keys are blocked. The panel uses `state.garlic.priority` / `prioritySource`, `state.keyService`,
+  `state.garlicHealth` and `state.job.keyGate`, and includes a live `m:ss` countdown (`data-vs-key-countdown`) for
+  `keyService.seconds` / `job.keyGate.seconds` when GarlicSaves gives a retry time, or a Waiting pulse when it gives none;
+  a once-a-second in-place ticker (`vsTickCountdowns`, `setTimeout` chain, no `setInterval`) refreshes every timer
+  including the Session Deck mirror. The Session Deck (`ui/deck.js`) renders the same model in its own compact status
+  card and uses plain stage names instead of raw engine codes.
+  Send back clarity: the delete/send setup steps now hide while a send is running, while keys are blocked, or before the
+  checks are done, so they no longer conflict with "don't start Data Transfer yet"; duplicate job-box headings/stages and
+  the pre-send checklist hide while the status panel is present; `keyBusyCard` and `keyGateBox` are folded under
+  "GarlicSaves key service details" / "GarlicSaves wait details"; problem cards for failures that the status model
+  explains are folded under "Full error details and help" (except cards with their own required fix button such as
+  Sign in again or End it and try again); and a "How Send back works" fold walks through the four stages. **Send save to
+  PS5** and **Send it again** show locked/countdown labels (`Send · locked · retry in 0:36`), problem-card retry buttons
+  (`upload`, `upload-ipv4`, `reach-out-send`, `end-send-tool`) and wait-help retry buttons stay disabled while
+  `keyBlock(st)` is active, and the `/api/upload*` click handlers keep the same guard. Recovery copy covers
+  `send_keys_late` / `key_timeout` (including the PS5's NW-102254-4 screen: back out to Data Transfer, wait for the timer,
+  Send it again, then start Data Transfer only when ViceSave asks), rate limits, busy/closed queues, refused sign-in,
+  save still on the PS5, Console Settings ticked, network/firewall failures, incomplete backup, download/pair failures and
+  saving failures. Tests: `tests/test_vicesave_send_ux.py` (static wiring, Ocean Drive styles, Node tests of the shared
+  status model and countdown ticker); `tests/test_encfirst_157.py`'s old Send-it-again exception check was updated.
+- **Persistent scrubbed diagnostics log:** `engine/app.py` now writes `<DATA>/vicesave.log` (rotating once at 1 MiB to
+  `vicesave.log.1`) with timestamped `[app]`, `[job]`, `[error]`, `[slow]` and `[ui]` lines: startup/environment,
+  engine listening, job stages and decrypt/retry lines, job failures/tracebacks, internal request errors, slow-answer
+  reports and uncaught page errors (`POST /api/client-log`). Every line goes through `scrub()`, so the data folder,
+  home folder, user names and PS5 console IDs never land in the file; write errors are swallowed. New endpoints:
+  `GET /api/vicesave-log` (JSON meta + text), `?meta=1`, `?download=1` (`vicesave.log` attachment),
+  `POST /api/vicesave-log/clear`; all are restricted to this computer (`_local_only`) and clear writes one "Log cleared"
+  line. The Session Deck has **Copy log** / **Export log** buttons and shows the log file path; the ViceSave Deck
+  Settings tab has a **Diagnostics log** card with the path, size, Copy log, Export log and Clear log. Tests:
+  `tests/test_vicesave_log.py`.
+- **Deep cleanup of the original tool's UX:** the upstream masthead artwork is replaced by a ViceSave gradient/grid
+  header; the Join Discord, Support and VIP pills/links, tip jar, support nudge/dialog, the "Supporting Save Garage"
+  help group, the upstream "See this step on savegarage.dev" guide links, the community page, the old update pill/
+  prompt, and external Discord/savegarage.dev/six.mics.dev links are hidden or removed from the page (runtime cleanup
+  in `ui/deck.js`: `cleanViceSave`/`CLEAN_OUT`; seeded in `ui/index.html`). Help, Credits, dialogs and editor cards
+  are re-skinned in `ui/deck.css`; runtime text and native `confirm`/`alert`/`prompt` messages rebrand
+  `Save Garage`/`SaveGarage`/`savegarage.dev` to ViceSave outside legal attribution and credits. The standalone error
+  page (`ui/boot-check.js`, no upstream download links, ViceSave wording), the wardrobe share card/text and demo URL
+  (`ui/wardrobe/share.js`), map share link (`ui/map3d/map3d.js`), platform picker paragraph and wardrobe UI strings
+  were cleaned at the source too. `NOTICE`/`LICENSE`, the footer attribution line and the credits view are kept for
+  GPL compliance.
+- **Explicit save-slot chooser:** a download with more than one story save no longer auto-opens the first slot on the
+  Edit step. It shows a **Choose a save to edit** screen with a card per save (slot badge + `SARC`/`memory.dat` id,
+  mission title, custom name/note, saved time + Newest, Edited badge, decrypt progress or failure state, and the
+  Autosave warning), manual saves first and the Autosave last. Picking a card opens that save (running its on-demand
+  decryption if needed); the pick is remembered for that download in the tab across reloads (`vicesave-save-pick` in
+  `sessionStorage`). Single-save downloads, Xbox's own flow, and recovered/returned saves still open directly, and the
+  Edit home's save row / **Change save** still switch saves. Styles live in `ui/deck.css` (`.vs-pick-*`, `.vs-save-card`).
+- **First-run welcome and preferences:** a one-time ViceSave welcome card on first open (three edit lanes + direct
+  Deck button; remembered in this browser), a Deck Settings → **ViceSave preferences** card with a manual Motion
+  switch (`vicesave-motion` in localStorage; off disables the boot curtain, scanline and deck animations), and a
+  **Generate token** button for the self-hosted relay form. Long-form “Not tested on a PS5 yet” disclaimers are
+  scrubbed from rendered descriptions.
+- **CoronaDeck extras in the shell:** a brief start-up curtain (`#vd-boot`), live header clock chip, rail step-progress
+  meter, animated signal bars, pointer-tracked glow and scanline on the Session Deck, Quick find / Refresh pills in
+  the detail panel, a glass bottom HUD for pending edits and toasts, a redesigned command-palette dialog
+  (`#find-dialog`), and deeper reskins of the editor section bar, Money editor cards, and full-screen wardrobe shell.
+- **Self-hosted ViceSave Relay:** `engine/vicesaverelay.py` — our own signed HTTP relay (HMAC-SHA256, 90 s window)
+  around a PS5 helper's key and job ports, runnable on the LAN (`python engine/vicesaverelay.py --worker <IP>`), plus
+  the LocalWorker-compatible `RelayBackend` client. `engine/app.py` accepts `config.json`
+  `"ownRelay": {"url", "token", "use"}` (taking precedence over the local `worker` setting), exposes
+  `GET /api/ownrelay`, `POST /api/ownrelay/settings`, `POST /api/ownrelay/test`, and adds `relay` to the hub state.
+  The ViceSave Deck's Settings tab has a **ViceSave Relay · self-hosted** card to test, save/use or switch off a relay
+  (token masked, never returned). Tests: `tests/test_vicesaverelay.py`.
+- **ViceSave Deck (GarlicSaves Hub):** `engine/garlichub.py`, `GET /api/garlic/hub`, `POST /api/garlic/hub/clear`,
+  `ui/garlic-hub.js`, `ui/garlic-hub.css` and `tests/test_garlichub.py`: a 3-column deck (rail, content, detail)
+  showing the GarlicSaves account/Priority status, live public service stats and request health, rate limits, the
+  current job, a locally kept history of finished jobs (`<DATA>/garlic-history.jsonl`, at most 100 entries, scrubbed
+  log lines only) and the current relay/worker settings, with `#garlic-hub` deep link and keyboard shortcuts.
+  Working actions: Refresh / Refresh stats now (`GET /api/garlic/hub?refresh=1`, ignoring the stats cache and
+  backoff), Re-check account now (`POST /api/garlic/hub/account-check`), Cancel job (existing `POST /api/cancel`, on
+  the current-job card while a job runs), Copy report (client-side plain-text report of the selected job or session),
+  Clear history and Go to the Sign in step. `engine/garlicstats.py`'s `Stats.get` gained the optional `force` flag.
+- **Documentation and launcher:** the /api/garlic/hub section in `docs/API.md`, this file, the ViceSave header at the
+  top of `README.md`, and `Start ViceSave.bat` to launch the engine from this checkout in the native ViceSave window.
+- **Decrypt resilience:** a background decrypt that fails on a transient connection/service stall (`garlic_unreachable`,
+  `garlic_unavailable`, `backup_unreachable`, `garlic_redirected`, `tls_revocation_check`) keeps the downloaded
+  encrypted save and retries itself up to three times (8 s, 30 s, 120 s; `AUTO_RETRY_DELAYS` in `engine/app.py`),
+  exposing `decryptError.autoRetry/retryAt` so the page says it is retrying automatically; a manual Try again resets the
+  budget. A download whose decrypt phase stalls schedules a retry of the kept files without reconnecting to the PS5
+  via the existing `job_retry_decrypt` path (`AUTO_JOB_RETRY`, delays 10 s / 45 s / 180 s, up to three tries). The
+  Session Deck shows decrypt state (queued/running/stalled/failed) plus a **Retry decrypt** button calling
+  `POST /api/decrypt-slot`; the save chooser and open-save panel show the stalled/auto-retry note. Tests:
+  `tests/test_vicesave_shell.py`.
+- **Less wasted decrypting:** the save chooser means a multi-save download has no auto-opened slot, so `job_download`
+  now only prefetches when there is one story save; multi-save downloads decrypt the save the player actually picks,
+  avoiding an extra GarlicSaves job and queue slot. (Still one decrypt per save opened; GarlicSaves' own service/queue
+  speed is outside the app.)
+- **Secret protection and packaging:** `engine/dpapi.py` protects `garlicSaves.key` and `ownRelay.token` in
+  `config.json` with Windows DPAPI (`dpapi:` base64 values, transparently decrypted on read; other systems keep the
+  owner-only file as before). `tests/test_dpapi.py` covers the round-trip and encrypted-on-disk check.
+  `scripts/build_windows.bat` now builds `build_out\dist\ViceSave\ViceSave.exe` with the new
+  `assets/vicesave-icon.ico` (and `assets/vicesave-icon.png`), includes `MODIFICATIONS.md`, and bundles the new engine
+  modules; `BUILDING.md` documents source and packaged runs.
+- **Old-tool tells removed from the page:** all "Experimental options" switches, bars and lists (the option sets
+  are enabled by default in this browser instead, while their switches are hidden), every ".exp-mark"/"Experimental"
+  tag, "Tested on …"/"Not tested yet" badges, "Proven on PS5/Xbox" and "Confirmed by players" tags, group headings
+  and filter chips (the remaining filters are All / Story characters / Other people), and the "Untested:" small
+  labels are hidden or removed at runtime (`ui/deck.css`, `ui/deck.js`). The "Find a feature" label is shown as
+  "Quick find".
+- **Offline-first assets and updates:** `engine/models3d.py` no longer defaults to NotHGM's 3D asset host
+  (`DEFAULT_ASSETS = ''`), so the 3D views use their bundled/local fallbacks and the Teleport map uses its local map
+  data (`ui/map/`) instead of fetching satellite tiles from `savegarage.dev`; the page CSP drops the old Discord/assets
+  origins. `engine/updater.py` has upstream Save Garage release checks off by default (`SAVEGARAGE_UPDATE_REPO` can
+  name a fork's own release feed if one exists). Local `config.json` `models3d.assetsBase` still works for anyone who
+  hosts their own asset copy.
+- **Engine identity and startup:** GarlicSaves' device sign-in now names this installation **ViceSave**
+  (`engine/garlic.py` `DEVICE_NAME`), the PS5 Data Transfer entry is **ViceSave Pairing** / **ViceSave**
+  (`vendor/poc/dt_pair.py` `HOST_NAME`, `engine/app.py` `DT_HOST_NAME`, `vendor/poc/dt_source.py` default), and exported
+  progress JSON names the app **ViceSave** (`engine/progexport.py`).
+  `already_running()` in `engine/app.py` now does a 0.25 s TCP pre-check before its HTTP check, so a closed port on
+  Windows no longer costs the whole 2 s urllib timeout at every start (measured from source on this machine: ready in
+  ~1.05 s instead of ~3.9 s).
+- **ViceSave 2.0 separate shell and data folder (`v2/`, fork-only):** a React/TypeScript/Vite frontend in `v2/`
+  (not derived from `ui/`) is bundled as `v2web/` by `scripts/build_windows_v2.bat`; packaged `ViceSave2.exe` uses
+  its own data folder (`%LOCALAPPDATA%\ViceSave2`) and port `7284` beside ViceSave 1.x. When that folder has no PS5
+  pairing, `engine/app.py` reuses the 32-byte pairing ViceSave 1.x already saved in `%LOCALAPPDATA%\SaveGarage\consoles`
+  for the same console and firmware, so upgrading does not need Pairing through GarlicSaves again; **Forget pairing**
+  leaves a marker so the old copy is not imported back. All v2 routes use the existing engine API; the v2 page covers
+  Money, Ammo, Wardrobe (bulk/single adds, saved outfits, cleanup tools), Stats, Weapons (adds, variants, parts and
+  cleanup), Garage (vehicles, plates, mod shop and liveries, condition, bulletproof, paint finishes, trunks, owners,
+  moves, removals, replacements, properties, trackers and cleanup), Completion, History/local files, cloud check and
+  Settings. The v2 build reports display version 2.0.0 in its window, page and startup log while keeping the engine's
+  upstream protocol version.
+- **Test adjustments:** the sign-in/revoke tests that assert the device name, the progress-export app name, and
+  `tests/test_garlicstats_159.py` remains at its original count (`Stats.get(force=...)` keeps the exact
+  `GARLIC_STATS.get()` occurrences unchanged).
+
+## What is unchanged
+
+- The upstream save-editing engine, GarlicSaves client, PS5 Data Transfer code, updater and upstream protocol behaviour
+  remain the upstream implementation except for ViceSave's additive changes recorded above in this file: branding
+  strings, the local diagnostics log hooks, hub/history routes, the local-edit POST allow-list entries, the own relay
+  module/settings, the status vocabulary and fork tests. No upstream protocol or save format was reimplemented or
+  removed.
+- The upstream `NOTICE` terms, `LICENSE`, `CREDITS.md` and attribution to Save Garage by NotHGM are kept.
+
+## Name and marks
+
+"ViceSave" and "CoronaSend" are the names of this modified version and its maker. It uses its own name, wordmark
+and icon, as the upstream additional terms require of modified versions. "Save Garage" and "NotHGM" remain the
+marks of the original project. "GTA", "Grand Theft Auto" and "PlayStation" are trademarks of their respective owners.
