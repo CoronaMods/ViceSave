@@ -252,6 +252,74 @@ of modified versions from 30 November 2026.
   labelled `2.1.0-preview.1` through `2.1.0-preview.4`); the engine display version remains 2.0.0. Live PS5 round-trip
   validation remains pending (see `v2/LIVE-TEST-CHECKLIST.md`); the new update/UI features are additive frontend work
   and do not change the engine's save-writing or transfer code.
+- **ViceSave 2.2 preview feature pack (`v2/`, `engine/` version strings only, fork-only):** UI version label
+  `2.2.0-preview.1` (window/page title “ViceSave 2.2”, welcome tour and release notes updated; engine save-writing code
+  unchanged, only `APP_VERSION`/window title strings bumped). New frontend features use existing engine routes:
+  - ViceSave Postcard (`v2/src/lib/postcard.ts`, `PostcardModal.tsx`): local spoiler-safe SVG/PNG/text share card drawn in
+    the window (nothing uploaded).
+  - Save Doctor Health tab (`v2/src/lib/health.ts`, `edit/HealthPanel.tsx`): read-only aggregation of `/api/items`
+    (`invRepair`, `salonReport`, `variantStates`, `removable`, `slots`), `/api/wardrobe-check`, `/api/completion/reapply`,
+    `/api/garage` and `/api/cloud-check`; actions either stage existing weapon-fix drafts, jump tabs, or confirm before
+    running `/api/patch` `{fixInventory}` / `/api/cloud-fix` jobs.
+  - Completion Coach, Collectibles Radar and Trophy Planner (`v2/src/lib/coach.ts`, `edit/ProgressPanel.tsx`) from
+    `/api/progress-export?format=json` and `/api/trophies`, with a spoiler-safe toggle.
+  - Shareable Edit Packs (`v2/src/lib/presetPack.ts`, `EditPackModal.tsx`): `.vicepack.json` draft-plan export/import
+    with validation, summary preview and undoable merge; never contains save data.
+  - Save Time Machine (`v2/src/lib/timeline.ts`, `HistoryView.tsx`): chronological timeline of local downloads, recovery
+    copies, local files and other PS5 downloads.
+  - Garage Blueprints tab (`v2/src/lib/blueprints.ts`, `edit/BlueprintsPanel.tsx`): build presets via
+    `/api/garage/buildpresets` + `/api/garage/buildpreset-preview` staged as existing Mod shop/paint-finish drafts;
+    SGV2 share codes via `/api/garage/share`; import preview via `/api/garage/import` staged as a new `garageShared`
+    draft payload (`garage.shared`, experimental, parks in the first free spot).
+  - Character Look Studio tab (`v2/src/lib/looks.ts`, `edit/LookStudioPanel.tsx`): hand-made looks from `/api/items`
+    `charLooks` plus generated looks from `/api/charlooks/presets`, staged as a new `charLooks` draft payload
+    (`charLooks` edit, experimental).
+  - Ease of use: `?` shortcut cheat sheet (`ShortcutsModal.tsx` + palette action), Alt+[ / Alt+] save switching in the
+    Edit workspace, new unit tests (`postcard`, `presetPack`, `health`, `coach`, `timeline`, `blueprints`, `looks`).
+    Preview verified with the mock engine and Lighthouse; live PS5 round-trip validation remains pending.
+- **ViceSave 2.2 preview follow-up fixes (`v2/`, `engine/app.py` version string):**
+  - **Save baseline merge (`v2/src/lib/baseline.ts`, `EditView.tsx`):** the engine applies every `/api/patch` to the
+    original save, so previously saved edits (`slot.applied`) are now converted to draft shapes and merged with the new
+    drafts on every Save edits (and Copy edits preview). Earlier saved edits are preserved across saves; new drafts
+    override the same target; original snapshot values (money/ammo/stats value, plate `from`) are kept; rows reverted to
+    their original value are dropped; applied parts without a v2 draft UI (`fixInventory`, extra completion/garage keys,
+    unmodelled look/model data, world/raw) are carried over. The save bar notes how many earlier saved edits are kept.
+  - **Max all ammo bar** in `AmmoPanel.tsx` + `v2/src/lib/ammo.ts`: fills every existing ammo row to its limit in one
+    undoable batch and resets ammo drafts; 2.1.0's local Desktop copy also received this UI update.
+  - **Character Swap tab** (`v2/src/lib/looks.ts`, `edit/LookStudioPanel.tsx`): the Looks tab is now Character Swap
+    (play as an NPC via a “play as” look) and adds an experimental Player model swap section reading
+    `GET /api/mymods/char` and staging an `mmChar` `{experimental: true, model}` draft; palette entries added for all
+    new tabs.
+  - **Auto-revert save recovery** (`v2/src/lib/saveRecovery.ts`, `SaveRecoveryModal.tsx`, `EditView.tsx`): on a failed
+    Save edits job, named `save_bad_request` parts, garage refusals (`save_bad_spot`, `save_spot_taken`,
+    `save_no_free_spot`, `save_vehicle_limit`, plate/record/shared-car codes, …), inventory-full, Autosave-too-big and
+    not-offered cases drop the refused drafts, retry saving the rest and show a Save recovery report listing what was
+    reverted, why, and how to fix it; Ctrl+Z restores reverted drafts. `save_bad_spot` was observed in live 2.1 testing.
+  - **Version reporting:** `DISPLAY_VERSION` for the v2 UI now uses `vicesave_update.APP_VERSION`, so `/api/state` and
+    the startup log show the real UI version (for example `2.2.0-preview.3`) instead of the old `2.0.0` label.
+  - **Character Swap UI (`v2/src/components/edit/LookStudioPanel.tsx`, `v2/public/characters/`):** large Lucia / Jason
+    selector tab cards with portrait crops from Rockstar's official GTA VI artwork (`SOURCES.md` in that folder; the
+    artwork stays Rockstar's, used only as small identification portraits, with letter fallbacks) and current-look /
+    staged summaries. Every NPC look card now shows a 56 px avatar: official Rockstar artwork crops for Boobie, Brian
+    Heder, Cal Hampton, Dre'Quan Priest, Raul Bautista and Real Dimez (Roxy and Bae-Luxe), plus 25 more cast and
+    hand-made looks (Mandy, Vicki, Andrea, Valentina, Halifax, Billy, Mia, Camila, Jimmy, Felipe, Donatello, César,
+    Petra, Lorena, Bret, Kyle, Frankie, Tyrone, Kodak, Shirley, Arnold, Royce, Niko/Hitman, Scarlet Sun, Yolanda)
+    cropped from in-game captures in the GTA6.house character library (`v2/public/characters/SOURCES.md`) — 32 NPC
+    portraits in all via `v2/src/lib/npcPortraits.ts`, with a deterministic gradient initials tile for the remaining
+    cast and generated "game's people" looks (add `npc/<name>.jpg` plus an `NPC_PORTRAITS` entry to light up more).
+    `addPieces` only offered for the recipe look that supports it (engine check `charlooks.py` 1487),
+    `ownSkin` only when offered; Garage replacement targets restricted to cars standing in a standard garage spot
+    (fixes `save_bad_spot`); spot refusal recovery drops one likely garage group per retry and the error boundary
+    auto-reloads once on the WebView2 `removeChild`/`#321` startup glitch.
+  - **Garage vehicle thumbnails (`v2/src/components/edit/GaragePanel.tsx`, `v2/src/lib/vehicleImages.ts`,
+    `v2/public/vehicles/`):** 40 vehicle renders from the GTA6.house vehicle library (keyed by model key in
+    `VEHICLE_IMAGE_KEYS`, hex catalogue ids resolved through `vehicleModelKey`) shown as 16:9 banners on owned
+    vehicle cards and small row thumbnails in the add / remove / replace lists, with an initials tile fallback for
+    the other models. `v2/public/vehicles/SOURCES.md` lists every source file and the rights note.
+  - **Preview.2 polish:** `SmartStatus` is imported directly (no tiny lazy Suspense boundary on the Session dashboard),
+    the error boundary remounts a fresh app tree on retry and puts “Reload window” first, recovery report entries link
+    straight to the tab to fix, the Edit tab row scrolls horizontally instead of wrapping, and a Save Doctor health
+    badge (score + items to review) sits in the Edit workspace header. UI version label is `2.2.0-preview.3`.
 - **Test adjustments:** the sign-in/revoke tests that assert the device name, the progress-export app name, and
   `tests/test_garlicstats_159.py` remains at its original count (`Stats.get(force=...)` keeps the exact
   `GARLIC_STATS.get()` occurrences unchanged).
