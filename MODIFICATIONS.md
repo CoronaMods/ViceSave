@@ -296,7 +296,7 @@ of modified versions from 30 November 2026.
     not-offered cases drop the refused drafts, retry saving the rest and show a Save recovery report listing what was
     reverted, why, and how to fix it; Ctrl+Z restores reverted drafts. `save_bad_spot` was observed in live 2.1 testing.
   - **Version reporting:** `DISPLAY_VERSION` for the v2 UI now uses `vicesave_update.APP_VERSION`, so `/api/state` and
-    the startup log show the real UI version (for example `2.2.0-preview.3`) instead of the old `2.0.0` label.
+    the startup log show the real UI version (for example `2.2.0-preview.4`) instead of the old `2.0.0` label.
   - **Character Swap UI (`v2/src/components/edit/LookStudioPanel.tsx`, `v2/public/characters/`):** large Lucia / Jason
     selector tab cards with portrait crops from Rockstar's official GTA VI artwork (`SOURCES.md` in that folder; the
     artwork stays Rockstar's, used only as small identification portraits, with letter fallbacks) and current-look /
@@ -310,16 +310,58 @@ of modified versions from 30 November 2026.
     `addPieces` only offered for the recipe look that supports it (engine check `charlooks.py` 1487),
     `ownSkin` only when offered; Garage replacement targets restricted to cars standing in a standard garage spot
     (fixes `save_bad_spot`); spot refusal recovery drops one likely garage group per retry and the error boundary
-    auto-reloads once on the WebView2 `removeChild`/`#321` startup glitch.
+    auto-reloads once on the WebView2 `removeChild`/`#321` startup glitch. Root-cause hardening for that glitch:
+    React `#321` is an invalid-hook-call cascade from `removeChild` throwing `NotFoundError`, the signature of an
+    external DOM rewrite (page translator / accessibility overlay) moving text nodes behind React's back. `v2/index.html`
+    now opts out of translation (`translate="no"`, `notranslate` meta tags) and `v2/src/lib/domGuard.ts` makes
+    `removeChild`/`insertBefore` follow a moved node to its real parent instead of throwing (installed in `main.tsx`
+    before React mounts); the error boundary auto-reload stays as a last resort.
+  - **Preview.4 quick wins (`engine/app.py`, `App.tsx`, `SendBackView.tsx`, `GaragePanel.tsx`, `sendProgress.ts`):**
+    packaged builds running from an archive viewer/temp extraction (WinRAR `Rar$EXa…`) report `runFromArchive` and the
+    UI shows an "extract the ZIP to a permanent folder" warning card; stale `actionError` banners clear when switching
+    steps or after a job finishes cleanly; send-prep shows the engine's real sub-stages (Encrypt with GarlicSaves →
+    Import encrypted save → Pack for PS5 transfer) with phase chips above the progress bar; trunkless cars show
+    "No trunk" and explain that choosing 2/4/6/10 slots adds a trunk.
+  - **GarlicSaves status & best-time card (`v2/src/lib/garlicStatus.ts`, `GarlicStatusCard.tsx`, `SendBackView.tsx`):**
+    the Send back step shows a dedicated card for the GarlicSaves account and transfer-key service: plan
+    (Priority / free queue), current key-service state with retry timing and recent busy/slow notes, the live public
+    queue snapshot (`/api/garlic/stats`: free queue open/closed/cooling down + reopen time, people waiting for keys,
+    workers online, total queued, decrypt/encrypt success rates, refreshed every 15 s with a manual refresh), a worker
+    share bar, and a plain-language best-time-to-send recommendation (good window, busy window, closed queue, Priority
+    lane, or blocked/unreachable key service). The Send back upload and send-prep cards also show status/progress bars
+    (indeterminate bar with elapsed time for preparation, determinate file progress bar with percent for the upload).
+  - **Trunk cargo contents (`v2/src/lib/trunk.ts`, `GaragePanel.tsx`, `edit.ts`, `EditView.tsx`):** the Trunk editor
+    now edits what is stowed in each vehicle's trunk slots and stash bags, not just the trunk size/clear action:
+    `GarageTrunkDraft.slots` (a full replacement slot list matching the engine's `trunks` payload) is built with a
+    per-car editor using the engine's `trunkCatalog` (`items`, `bags`, `commodities`, `presets`, `qtyMax`), including
+    ready-made stash bag presets, bag-filtered loot choices, quantity clamping, clear-all and staged/reviewed diffs.
+    Baseline merge and draft sanitising carry trunk slot payloads too.
+  - **Police lights & siren editor (`GaragePanel.tsx`, `edit.ts`, `EditView.tsx`):** parked police cars with
+    `sirenEdit` get controls for the roof light bar (including bare roof), department livery, light pattern set and
+    adding the siren sound part, built from the engine's `sirens` metadata (`options`, `kits`, `departments`) and sent
+    as the engine's `garage.sirens` payload (experimental). New `garageSirens` drafts are included in review, counts,
+    edit packs, save recovery and applied-baseline carry-over.
+  - **Body sliders (`LookStudioPanel.tsx`, `looks.ts`, `types.ts`, `baseline.ts`):** a Body sliders section in Character
+    Swap lists the engine's `charLooks.sliders` body controls (layer, options and current `characters[who].shape`),
+    stages per-control kit picks (or "Remove control") directly into the character's draft (with or without a look
+    swap), sends them as `charLooks[who].shape`, and is handled in review, payload building and baseline carry-over.
+  - **Interface languages (`v2/src/lib/i18n.ts`, `v2/public/i18n/*.json`, `SettingsPanel.tsx`, `App.tsx`,
+    `EditView.tsx`, `ErrorBoundary.tsx`, `main.tsx`):** a lightweight language layer loads a saved language pack before
+    first render and translates the interface chrome — navigation and step labels, Edit tabs, common actions, settings
+    headings/close labels, error-boundary actions, theme names and Quick jump/Refresh — into 15 languages
+    (Español, Français, Deutsch, Italiano, Português (Brasil), Nederlands, Polski, Русский, Türkçe, Tiếng Việt, 日本語,
+    한국어, 简体中文, 繁體中文, العربية with RTL direction), picked under Settings → Language. Longer descriptive text
+    stays in English until its translation is added to the language JSON, and unknown keys fall back to English safely.
   - **Garage vehicle thumbnails (`v2/src/components/edit/GaragePanel.tsx`, `v2/src/lib/vehicleImages.ts`,
-    `v2/public/vehicles/`):** 40 vehicle renders from the GTA6.house vehicle library (keyed by model key in
-    `VEHICLE_IMAGE_KEYS`, hex catalogue ids resolved through `vehicleModelKey`) shown as 16:9 banners on owned
-    vehicle cards and small row thumbnails in the add / remove / replace lists, with an initials tile fallback for
-    the other models. `v2/public/vehicles/SOURCES.md` lists every source file and the rights note.
+    `v2/public/vehicles/`):** 229 vehicle renders — 226 GTABites catalog cards matched to model keys and 3 GTA6.house
+    renders — shown as 16:9 banners on owned vehicle cards and small row thumbnails in the add / remove / replace
+    lists, with an initials tile fallback for the other models (keyed by model key in `VEHICLE_IMAGE_KEYS`, hex
+    catalogue ids resolved through `vehicleModelKey`). `v2/public/vehicles/SOURCES.md` lists every source file and the
+    rights note.
   - **Preview.2 polish:** `SmartStatus` is imported directly (no tiny lazy Suspense boundary on the Session dashboard),
     the error boundary remounts a fresh app tree on retry and puts “Reload window” first, recovery report entries link
     straight to the tab to fix, the Edit tab row scrolls horizontally instead of wrapping, and a Save Doctor health
-    badge (score + items to review) sits in the Edit workspace header. UI version label is `2.2.0-preview.3`.
+    badge (score + items to review) sits in the Edit workspace header. UI version label is `2.2.0-preview.4`.
 - **Test adjustments:** the sign-in/revoke tests that assert the device name, the progress-export app name, and
   `tests/test_garlicstats_159.py` remains at its original count (`Stats.get(force=...)` keeps the exact
   `GARLIC_STATS.get()` occurrences unchanged).
