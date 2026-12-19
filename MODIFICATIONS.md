@@ -26,15 +26,15 @@ of modified versions from 30 November 2026.
   launcher use it instead of a browser, closing the window shuts the engine down, and `VICESAVE_BROWSER=1` remains a debug
   fallback. `requirements.txt` adds `pywebview` for Windows and `scripts/build_windows.bat` bundles webview/pythonnet/clr
   plus the window icon. `tests/test_vicesave_shell.py` covers the window launch and packaged wiring.
-- **Required update to ViceSave 2.2 preview:** ViceSave 1.x is retired and its page is replaced by a blocking Ocean Drive
-  **Update to ViceSave 2.2 preview** gate (`ui/v2-required.js`, `ui/v2-required.css`, loaded before the old page scripts):
-  the old page cannot be used, and **Update to ViceSave 2.2 preview** calls `POST /api/v2/update` (`engine/v2update.py`)
+- **Required update to ViceSave 2.2:** ViceSave 1.x is retired and its page is replaced by a blocking Ocean Drive
+  **Update to ViceSave 2.2** gate (`ui/v2-required.js`, `ui/v2-required.css`, loaded before the old page scripts):
+  the old page cannot be used, and **Update to ViceSave 2.2** calls `POST /api/v2/update` (`engine/v2update.py`)
   to find an installed `ViceSave 2.2` (`ViceSave2.exe`) next to ViceSave 1.x, or safely unpack the bundled
-  `ViceSave2-2.2.0-preview.6-windows-x64.zip` release beside it (an older `ViceSave 2.0` install is ignored), then
-  starts ViceSave 2.2 preview and closes the old window. An optional `v2UpdateUrl`/`v2UpdateSha256` in `config.json` lets
+  `ViceSave2-2.2.0-windows-x64.zip` release beside it (an older `ViceSave 2.0` install is ignored), then
+  starts ViceSave 2.2 and closes the old window. An optional `v2UpdateUrl`/`v2UpdateSha256` in `config.json` lets
   the button download the release from the fork's own GitHub release feed. Saves, backups, pairing and the old data folder
   are untouched; ViceSave 2.2 keeps its own data folder and reuses the old pairing. The public `v1.63.1-update-gate`
-  release re-packs ViceSave 1.63.1 with this gate and bundles the preview.6 release zip at the top of the v1 zip. CoronaSend's own **ViceSave
+  release re-packs ViceSave 1.63.1 with this gate and bundles the 2.2.0 release zip at the top of the v1 zip. CoronaSend's own **ViceSave
   Discord** link (`https://discord.gg/amkhBfTnr6`) is shown on the update gate and in the Credits support card, opened
   through the native shell's allow-list (`engine/vicesave_shell.py`: `DISCORD_HOSTS`); the upstream Discord removal
   stays in place for Save Garage's own links.
@@ -254,7 +254,7 @@ of modified versions from 30 November 2026.
   labelled `2.1.0-preview.1` through `2.1.0-preview.4`); the engine display version remains 2.0.0. Live PS5 round-trip
   validation remains pending (see `v2/LIVE-TEST-CHECKLIST.md`); the new update/UI features are additive frontend work
   and do not change the engine's save-writing or transfer code.
-- **ViceSave 2.2 preview feature pack (`v2/`, `engine/` version strings only, fork-only):** UI version label
+- **ViceSave 2.2 feature pack (`v2/`, `engine/` version strings only, fork-only):** UI version label
   `2.2.0-preview.1` (window/page title “ViceSave 2.2”, welcome tour and release notes updated; engine save-writing code
   unchanged, only `APP_VERSION`/window title strings bumped). New frontend features use existing engine routes:
   - ViceSave Postcard (`v2/src/lib/postcard.ts`, `PostcardModal.tsx`): local spoiler-safe SVG/PNG/text share card drawn in
@@ -279,7 +279,7 @@ of modified versions from 30 November 2026.
   - Ease of use: `?` shortcut cheat sheet (`ShortcutsModal.tsx` + palette action), Alt+[ / Alt+] save switching in the
     Edit workspace, new unit tests (`postcard`, `presetPack`, `health`, `coach`, `timeline`, `blueprints`, `looks`).
     Preview verified with the mock engine and Lighthouse; live PS5 round-trip validation remains pending.
-- **ViceSave 2.2 preview follow-up fixes (`v2/`, `engine/app.py` version string):**
+- **ViceSave 2.2 follow-up fixes (`v2/`, `engine/app.py` version string):**
   - **Save baseline merge (`v2/src/lib/baseline.ts`, `EditView.tsx`):** the engine applies every `/api/patch` to the
     original save, so previously saved edits (`slot.applied`) are now converted to draft shapes and merged with the new
     drafts on every Save edits (and Copy edits preview). Earlier saved edits are preserved across saves; new drafts
@@ -298,7 +298,7 @@ of modified versions from 30 November 2026.
     not-offered cases drop the refused drafts, retry saving the rest and show a Save recovery report listing what was
     reverted, why, and how to fix it; Ctrl+Z restores reverted drafts. `save_bad_spot` was observed in live 2.1 testing.
   - **Version reporting:** `DISPLAY_VERSION` for the v2 UI now uses `vicesave_update.APP_VERSION`, so `/api/state` and
-    the startup log show the real UI version (for example `2.2.0-preview.6`) instead of the old `2.0.0` label.
+    the startup log show the real UI version (for example `2.2.0`) instead of the old `2.0.0` label.
   - **Character Swap UI (`v2/src/components/edit/LookStudioPanel.tsx`, `v2/public/characters/`):** large Lucia / Jason
     selector tab cards with portrait crops from Rockstar's official GTA VI artwork (`SOURCES.md` in that folder; the
     artwork stays Rockstar's, used only as small identification portraits, with letter fallbacks) and current-look /
@@ -451,7 +451,7 @@ of modified versions from 30 November 2026.
   - **Preview.2 polish:** `SmartStatus` is imported directly (no tiny lazy Suspense boundary on the Session dashboard),
     the error boundary remounts a fresh app tree on retry and puts “Reload window” first, recovery report entries link
     straight to the tab to fix, the Edit tab row scrolls horizontally instead of wrapping, and a Save Doctor health
-    badge (score + items to review) sits in the Edit workspace header. UI version label is `2.2.0-preview.6`.
+    badge (score + items to review) sits in the Edit workspace header. UI version label is `2.2.0`.
 - **Test adjustments:** the sign-in/revoke tests that assert the device name, the progress-export app name, and
   `tests/test_garlicstats_159.py` remains at its original count (`Stats.get(force=...)` keeps the exact
   `GARLIC_STATS.get()` occurrences unchanged).
