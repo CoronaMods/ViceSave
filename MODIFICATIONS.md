@@ -26,13 +26,15 @@ of modified versions from 30 November 2026.
   launcher use it instead of a browser, closing the window shuts the engine down, and `VICESAVE_BROWSER=1` remains a debug
   fallback. `requirements.txt` adds `pywebview` for Windows and `scripts/build_windows.bat` bundles webview/pythonnet/clr
   plus the window icon. `tests/test_vicesave_shell.py` covers the window launch and packaged wiring.
-- **Required update to ViceSave 2.0:** ViceSave 1.x is retired and its page is replaced by a blocking Ocean Drive
-  **Update to ViceSave 2.0** gate (`ui/v2-required.js`, `ui/v2-required.css`, loaded before the old page scripts):
-  the old page cannot be used, and **Update to ViceSave 2.0** calls `POST /api/v2/update` (`engine/v2update.py`) to
-  find the installed `ViceSave2.exe` next to ViceSave 1.x, or safely unpack a `ViceSave2-*.zip` release beside it, then
-  starts ViceSave 2.0 and closes the old window. An optional `v2UpdateUrl`/`v2UpdateSha256` in `config.json` lets the
-  button download the release from the fork's own GitHub release feed. Saves, backups, pairing and the old data folder
-  are untouched; ViceSave 2.0 keeps its own data folder and reuses the old pairing. CoronaSend's own **ViceSave
+- **Required update to ViceSave 2.2 preview:** ViceSave 1.x is retired and its page is replaced by a blocking Ocean Drive
+  **Update to ViceSave 2.2 preview** gate (`ui/v2-required.js`, `ui/v2-required.css`, loaded before the old page scripts):
+  the old page cannot be used, and **Update to ViceSave 2.2 preview** calls `POST /api/v2/update` (`engine/v2update.py`)
+  to find an installed `ViceSave 2.2` (`ViceSave2.exe`) next to ViceSave 1.x, or safely unpack the bundled
+  `ViceSave2-2.2.0-preview.6-windows-x64.zip` release beside it (an older `ViceSave 2.0` install is ignored), then
+  starts ViceSave 2.2 preview and closes the old window. An optional `v2UpdateUrl`/`v2UpdateSha256` in `config.json` lets
+  the button download the release from the fork's own GitHub release feed. Saves, backups, pairing and the old data folder
+  are untouched; ViceSave 2.2 keeps its own data folder and reuses the old pairing. The public `v1.63.1-update-gate`
+  release re-packs ViceSave 1.63.1 with this gate and bundles the preview.6 release zip at the top of the v1 zip. CoronaSend's own **ViceSave
   Discord** link (`https://discord.gg/amkhBfTnr6`) is shown on the update gate and in the Credits support card, opened
   through the native shell's allow-list (`engine/vicesave_shell.py`: `DISCORD_HOSTS`); the upstream Discord removal
   stays in place for Save Garage's own links.
@@ -296,17 +298,22 @@ of modified versions from 30 November 2026.
     not-offered cases drop the refused drafts, retry saving the rest and show a Save recovery report listing what was
     reverted, why, and how to fix it; Ctrl+Z restores reverted drafts. `save_bad_spot` was observed in live 2.1 testing.
   - **Version reporting:** `DISPLAY_VERSION` for the v2 UI now uses `vicesave_update.APP_VERSION`, so `/api/state` and
-    the startup log show the real UI version (for example `2.2.0-preview.4`) instead of the old `2.0.0` label.
+    the startup log show the real UI version (for example `2.2.0-preview.6`) instead of the old `2.0.0` label.
   - **Character Swap UI (`v2/src/components/edit/LookStudioPanel.tsx`, `v2/public/characters/`):** large Lucia / Jason
     selector tab cards with portrait crops from Rockstar's official GTA VI artwork (`SOURCES.md` in that folder; the
     artwork stays Rockstar's, used only as small identification portraits, with letter fallbacks) and current-look /
-    staged summaries. Every NPC look card now shows a 56 px avatar: official Rockstar artwork crops for Boobie, Brian
-    Heder, Cal Hampton, Dre'Quan Priest, Raul Bautista and Real Dimez (Roxy and Bae-Luxe), plus 25 more cast and
-    hand-made looks (Mandy, Vicki, Andrea, Valentina, Halifax, Billy, Mia, Camila, Jimmy, Felipe, Donatello, César,
-    Petra, Lorena, Bret, Kyle, Frankie, Tyrone, Kodak, Shirley, Arnold, Royce, Niko/Hitman, Scarlet Sun, Yolanda)
-    cropped from in-game captures in the GTA6.house character library (`v2/public/characters/SOURCES.md`) — 32 NPC
-    portraits in all via `v2/src/lib/npcPortraits.ts`, with a deterministic gradient initials tile for the remaining
-    cast and generated "game's people" looks (add `npc/<name>.jpg` plus an `NPC_PORTRAITS` entry to light up more).
+    staged summaries. Every NPC look card shows a 56 px avatar: official Rockstar artwork crops (Boobie, Brian Heder,
+    Cal Hampton, Dre'Quan Priest, Raul Bautista, Roxy and Bae-Luxe), in-game captures from the GTA6.house character
+    library (Halifax, Vicki, Lorena, Kodak, Scarlet Sun, Yolanda, Sam Billysgang), GTABites character cards (66 files
+    including Andrea, Valentina, Billy, Mia, Camila, Jimmy, Felipe, Donatello, César, Petra, Bret, Kyle,
+    Frankie, Tyrone, Shirley, Arnold, Royce, Niko/Hitman, Rob Car Salesman, Hammer Lady and shared Pilot Pete / Pete
+    Galecki) and GTA Fandom wiki portraits (Cecilia Richardson, Erin Henshaw, Evelyn Andrews, Rosebud, Yvonne, Jeff,
+    Noah, Jalen Wang, Rolo Cristóbal, DWNPLY) — **90 NPC portrait files for 91 looks** via `v2/src/lib/npcPortraits.ts`.
+    Looks without a public portrait keep a deterministic gradient initials tile, and the UI is explicit about it: each
+    card is chipped **Real portrait** or **Initials tile**, a Portrait filter (All / Real portraits / Initials tiles)
+    and a legend show the counts, and the fallback tile has a polished sheen so it never reads as a photo.
+    `v2/public/characters/SOURCES.md` lists every source file and the rights note (add `npc/<name>.jpg` plus an
+    `NPC_PORTRAITS` entry to light up more).
     `addPieces` only offered for the recipe look that supports it (engine check `charlooks.py` 1487),
     `ownSkin` only when offered; Garage replacement targets restricted to cars standing in a standard garage spot
     (fixes `save_bad_spot`); spot refusal recovery drops one likely garage group per retry and the error boundary
@@ -316,6 +323,51 @@ of modified versions from 30 November 2026.
     now opts out of translation (`translate="no"`, `notranslate` meta tags) and `v2/src/lib/domGuard.ts` makes
     `removeChild`/`insertBefore` follow a moved node to its real parent instead of throwing (installed in `main.tsx`
     before React mounts); the error boundary auto-reload stays as a last resort.
+  - **Completion percentage next to each save (`engine/app.py`, `v2/src/lib/completion.ts`, `SlotCompletionChip.tsx`,
+    `SaveList.tsx`, `EditView.tsx`, `CommandPalette.tsx`):** decrypted saves in the engine state carry `completionPct` —
+    the game's 100% COMPLETION figure (stored `totalprogressmade/story000`, else the weighted checklist sum, cached by
+    file time/size so edits refresh it). The Download / Session / Send back save lists, the Edit "Save to edit" picker
+    tiles, the current-save header, Compare save pickers and the quick-jump save entries show a **XX% complete** chip so
+    the right save is easy to pick. Saves not decrypted yet show no figure until decrypted.
+  - **GarlicSaves queue position & Data Transfer cue (`v2/src/lib/queue.ts`, `SendBackView.tsx`, `App.tsx`,
+    `GarlicStatusCard.tsx`, `DownloadView.tsx`, `EditView.tsx`, `SaveList.tsx`):** while a key request, save job or
+    background decrypt waits in GarlicSaves' queue, the page shows your live place as it moves up — for example
+    “In the GarlicSaves queue — position #196” with ETA when GarlicSaves reports one (rate limits show the retry
+    countdown instead; no number is invented when GarlicSaves gives none). It appears in the Send back “Sending” card
+    and GarlicSaves status card, the task dock, Download progress, edit decrypt cards and save-list/tile chips. The Send
+    back waiting card also shows an unambiguous **WAIT — don’t start Data Transfer on the PS5 yet** cue while preparing
+    or in the key gate, then flips to a green **GO NOW — start Data Transfer on the PS5 now** cue at the exact moment
+    the engine enters the `waiting_console` stage (with the PS5 menu path); if the PS5 connects early while keys are
+    rate-limited, a wait cue says to back out and start again when it turns green.
+  - **Lazy-view React #321 fix (`engine/app.py` static serving):** the static handler added `?v=1.63.1` to `index.html`'s
+    `src`/`href` for browser cache-busting (needed by the upstream `ui/app.js`), but the v2 page uses content-hashed ES
+    module chunks that import `./index-<hash>.js` without the query. The entry loaded a second copy of the whole bundle
+    (two React copies), so lazy views (`ConnectView`, `SendBackView`, …) threw React `#321` invalid hook calls or came up
+    empty. The rewrite now runs only for the non-v2 page (`not NEXT_UI`), leaving the hashed v2 `index.html` untouched.
+  - **Send-back queue wait + "Send it again" retry (`engine/app.py`, `vendor/poc/dt_source.py`, `SendBackView.tsx`):** the
+    send-back transfer tool now also hears `DT_ORACLE_WAIT` (up to `KEY_HOLD` = 120 s while queue-wait is on) and passes
+    its PS5 socket as `peer`, so a queued GarlicSaves key job can finish and deliver keys to the waiting PS5 instead of
+    being aborted at 30 s right before the keys arrive; if the PS5 closes early the wait ends at once. After a cancelled
+    or failed send, the Send back card stays visible with a **Send it again** button: disabled with the retry countdown
+    while keys are busy/rate-limited, unlocking automatically, then the WAIT → GO NOW cue applies again.
+    Every Data Transfer instruction (GO NOW cue, task dock cue, Send back status card, failure steps and help) now says
+    to pick ViceSave and **tick only User data, never Console Settings**, so console settings are never transferred.
+  - **PS5 NW-102235-3 timeout fix — crowded-queue gate (`engine/app.py`, `v2/src/lib/status.ts`, `SendBackView.tsx`):**
+    two live attempts showed the PS5 ending the session at ~5 min 15 s with `NW-102235-3` before requesting any file
+    because four key handshakes at ~35 s each on the crowded free queue plus the PS5's own preparation exceeded the
+    PS5's ~5-minute Data Transfer limit. The key gate now also waits in `key_gate` while the free queue is crowded
+    (`freeQueued > max(60, 3 × workers)`), showing the live counts and the target in the WAIT card, and advances to the
+    green GO NOW cue only once the queue is short enough for keys to arrive in a few seconds. Priority accounts are
+    not held; the legacy UI carries the `crowded` reason too. A **Try anyway — start the PS5 step now** button on the
+    WAIT card (`POST /api/send-anyway`) lets the player skip the crowded-queue wait whenever they prefer to gamble the
+    PS5 attempt; the engine logs that it started at the player's request and the 120 s key wait still applies.
+  - **Auto-send when unlocked (`v2/src/lib/autoSend.ts`, `SendBackView.tsx`):** a small switch next to the Send button
+    ("Auto-send when unlocked") arms an automatic press of Send the moment GarlicSaves keys unlock, so you don't have to
+    click again while the button is locked. It makes one attempt per arming, never loops after a failed/cancelled send
+    (toggle off and on at the Send-it-again card to re-arm), and stores its state in sessionStorage only. After it
+    starts, the WAIT → GO NOW cue and PS5 Data Transfer instructions apply as usual. On the crowded-queue WAIT card,
+    an **Auto-try anyway after 2 min** switch waits up to 2 minutes for the queue to clear and then presses Try anyway
+    by itself (one attempt per arming, off by default, sessionStorage only).
   - **Preview.4 quick wins (`engine/app.py`, `App.tsx`, `SendBackView.tsx`, `GaragePanel.tsx`, `sendProgress.ts`):**
     packaged builds running from an archive viewer/temp extraction (WinRAR `Rar$EXa…`) report `runFromArchive` and the
     UI shows an "extract the ZIP to a permanent folder" warning card; stale `actionError` banners clear when switching
@@ -358,10 +410,48 @@ of modified versions from 30 November 2026.
     lists, with an initials tile fallback for the other models (keyed by model key in `VEHICLE_IMAGE_KEYS`, hex
     catalogue ids resolved through `vehicleModelKey`). `v2/public/vehicles/SOURCES.md` lists every source file and the
     rights note.
+  - **Upstream Save Garage 1.64.0 port (`engine/` + `v2/`):** ported upstream commits from read-only `origin/main`
+    (`81bd9779`) that affect features ViceSave 2.2 exposes; our own React UI wording was written fresh (no upstream UI
+    text/support links copied).
+    - Engine files taken from upstream where our fork was untouched: `garage.py` (refuse nitrous/KERS boost on
+      firetruck/wheelchair as `mod_boost_crash`; `protectionTyresDropped` after an in-game wheel change; skip a garage
+      edit on a car the same save removes/replaces instead of `stale_item`), `items.py` (ONE VEST ROW: one vest at
+      `slotid_wardrobe_armor_torso`, extra colours left out as `vest_slot`), `vehicleshare.py` (`stock` note + refuse a
+      boost on the crash models), `barber.py` + `charlooks.py` (Vicki's own magenta/black two-tone hair at tint 0,
+      `reset_shape`/`{'resetShape': true}` and `shapeAny`; hand-built `redneck17b` Redneck Pool (F) look),
+      `charlooksnpc.py`/`charlookscache.py`/`npcpiecedata.py` (Nate Bozer, Kordell, Francisco Delgado, Raina Koleva looks),
+      `moddedlooks.py`/`garmentfamilies.py`/`garmentnames.py` (SWAT tactical + Vicki outfits, new colours/names),
+      `bodysliders.json`, `drafts.py` + `encsave.py` + `platforms.py` (damaged zip errors `platform_bad_zip` /
+      `enc_not_image` / `file_partial`). `engine/app.py` was patched manually only for `slot_looks_now` `shape`/`shapeAny`
+      and #517 download/account-scoped draft keys (`draft_scope`/`scoped_draft_key`/`draftBase`); `ui/` was not touched.
+    - v2 UI: `WardrobePanel.tsx`/`wardrobe.ts` warn before adding extra Hair, Make-up or Tattoos (per character per
+      session; single picks and the Appearance bulk add), and bulk `categoryIds` skip the body armour vest slot
+      `9fd13851` while single-vest picks stay available; `GaragePanel.tsx` shows the dropped tyre-armour note, disables
+      nitrous for the crash models in the upgrade picker and boost options in the mod shop, and surfaces the engine
+      refusal message; `LookStudioPanel.tsx`/`looks.ts`/`edit.ts`/`EditView.tsx`/`types.ts` add **Reset to default**
+      (staged as `{resetShape: true}` alone, sliders disabled while staged, review shows “Reset to default”);
+      `BlueprintsPanel.tsx`/`blueprints.ts` show “This code is for: <model>” and explain the stock-build and
+      skipped-parts notes; `errors.ts`/`status.ts`/`saveRecovery.ts` add clearer item-limit wording (“ViceSave's safe
+      item limit, not the free slots the game shows”), `mod_boost_crash` and damaged-zip messages. Tests:
+      `v2/tests/upstreamPort.test.ts` plus updated `saveRecovery.test.ts` (183 passing); selected upstream engine tests
+      (nitro, tyres, vest, stale, reset, Vicki, redneck, NPC adds, share model/stock, drafts scope, modded looks,
+      shapesync) passed against the ported engine (162 passed / 19 skipped in the focused run; 207 passed in the
+      follow-up run, only the unported outfit-share feature test failing as expected).
+    - Second add-on pass from upstream 1.64.0: `charlooks.py` now has the off-by-default first-zone redraw
+      (`REDRAW_ZONE1`, `redraw: true` flag, holes-only, reversible; presets expose `redraw: true` for Vicki);
+      `engine/givetools.py`, `savedit.py` (`giveTools` step) and `app.py` (`slot_items` `giveTools`, `patch_edits`
+      `giveTools`) write the Snap Gun / Key Cloner early (item row, award, unlock state, `acquired` stat and
+      `uniqueequipmentacquired`). v2: Character Swap shows the **Redraw the hair colour and body (experimental)** tick
+      for looks that offer it and stages `charLooks[who].redraw`; Wardrobe has a **Give tools early** section staging
+      `giveTools` picks, wired into payloads, review, counts, recovery (`tools_layout`), baseline carry-over and edit
+      packs; errors/status explain `tools_layout`. Upstream `test_vickiredraw2_164.py` and `test_givetools.py` pass
+      against the ported engine (41 passed / 13 skipped in the focused run, skips are save-file-dependent). Tests:
+      `v2/tests/upstreamAdds.test.ts` (187 passing).
+  - **Send-back tuning after live NW-102235-3 failures (`engine/app.py`, `engine/garlicstats.py`, `vendor/poc/dt_source.py`, `v2/src/components/SendBackView.tsx`, `v2/src/lib/status.ts`):** live attempts showed the PS5 needs four sequential key handshakes (command + data, twice) and spends 80–150 s of its own preparation between the two sessions, all inside a ~5–6 minute Data Transfer window; at 185 waiting / ~20 free-job workers the handshakes took 32–95 s each (and one POST was rejected with HTTP 429), so the old `max(60, 3 × workers)` gate let attempts start too early. Now `key_queue_crowded` estimates each handshake as `1.0 s + 2.5 s × freeQueued / min(workers_online, free_running)` (new `freeRunning` from `/api/garlic/stats`) and holds the PS5 step until all four handshakes fit in ~40 s (about 3.6× free-running workers: ~97 waiting at 27 running, ~144 at 40), also requiring the median of our last four real GarlicSaves handshakes within 30 minutes to meet the same budget (ignored when the queue is nearly empty). Successive live calibration: `4 s + 10 s` / 70 s predicted 23.5 s at 87 waiting / 40 running when actual keys were 1.7–1.8 s (success, 17/17 files on 2026-12-19); `1.5 s + 3 s` / 40 s still flagged 85 waiting / 27 running at 10.9 s when actual keys were 1.5–1.7 s (success, 11/11 files); the current model passes both while still holding 185 waiting / 20 running where keys took 32–95 s; `KEY_GATE_PROBE` refreshes stats every 15 s. `DT_ORACLE_WAIT` for send-back rose from 120 s to 300 s (still aborts at once when the PS5 closes via `peer=sock`). If a handshake times out and the PS5 does not reconnect within 60 s, the upload ends with `send_keys_late` instead of sitting in `console_connected` until the 15-minute stall limit. The WAIT card/status explain the estimated per-key time and budget, the **Try anyway** button now asks for confirmation with the risk explained, and the helper text no longer suggests cancelling and retrying on a busy queue. After the next live attempt ended at 303 s with the fourth key arriving 1 s after the PS5 closed, the measured PS5 cutoff (~5 minutes from Data Transfer start, not 8) replaced `PS5_KEY_MINUTES` (engine and legacy UI), and held `ppr_derive` status checks stay at 1 s for the first 60 s (was 30 s, then every 3 s) so ready keys are picked up without extra delay. v2 tests 188 passing; `tests/test_garlicstats_159.py` and `tests/test_sendkeys_160.py` pass.
   - **Preview.2 polish:** `SmartStatus` is imported directly (no tiny lazy Suspense boundary on the Session dashboard),
     the error boundary remounts a fresh app tree on retry and puts “Reload window” first, recovery report entries link
     straight to the tab to fix, the Edit tab row scrolls horizontally instead of wrapping, and a Save Doctor health
-    badge (score + items to review) sits in the Edit workspace header. UI version label is `2.2.0-preview.4`.
+    badge (score + items to review) sits in the Edit workspace header. UI version label is `2.2.0-preview.6`.
 - **Test adjustments:** the sign-in/revoke tests that assert the device name, the progress-export app name, and
   `tests/test_garlicstats_159.py` remains at its original count (`Stats.get(force=...)` keeps the exact
   `GARLIC_STATS.get()` occurrences unchanged).
